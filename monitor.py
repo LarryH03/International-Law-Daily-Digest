@@ -38,6 +38,8 @@ def fetch_feed(source, seen_articles):
 
     feed = feedparser.parse(source["url"])
 
+    new_articles = set()
+
     if feed.bozo:
         print("Warning: There may be an issue reading this feed.")
 
