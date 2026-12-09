@@ -32,3 +32,10 @@ jobs:
       
       - name: Run monitoring script
         run: python monitor.py
+
+      - name: Send test email
+        if: github.event_name == 'workflow_dispatch'
+        run: python send_test_email.py
+        env:
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
