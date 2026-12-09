@@ -128,12 +128,12 @@ def create_digest(articles, source_errors):
 
         body += f"\n{'=' * 45}\n{heading}\n{'=' * 45}\n"
 
-         for article in category_articles:
-            body += (
-                f"\n{article['title']}\n"
-                f"Source: {article['source']}\n"
-                f"Published: {article['published']}\n"
-                f"Read more: {article['link']}\n"
+    for article in category_articles:
+        body += (
+            f"\n{article['title']}\n"
+            f"Source: {article['source']}\n"
+            f"Published: {article['published']}\n"
+            f"Read more: {article['link']}\n"
             )
 
     if source_errors:
