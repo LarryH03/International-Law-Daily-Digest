@@ -11,6 +11,18 @@
       "court": "ECtHR",
       "category": "human_rights",
       "url": "https://hudoc.echr.coe.int/app/transform/rss?library=echreng&query=contentsitename:ECHR%20AND%20(NOT%20(doctype=PR%20OR%20doctype=HFCOMOLD%20OR%20doctype=HECOMOLD))%20AND%20((documentcollectionid=%22GRANDCHAMBER%22)%20OR%20(documentcollectionid=%22CHAMBER%22))&sort=&start=0&length=20&rankingModelId=11111111-0000-0000-0000-000000000000"
+    },
+    {
+      "name": "UK Supreme Court",
+      "court": "UKSC",
+      "category": "domestic_criminal_law",
+      "url": "https://www.bailii.org/rss/uk_cases_UKSC.rss"
+    },
+    {
+      "name": "Court of Appeal (Criminal Division)",
+      "court": "EWCA_Crim",
+      "category": "domestic_criminal_law",
+      "url": "https://www.bailii.org/rss/ew_cases_EWCA_Crim.rss"
     }
   ]
 }
