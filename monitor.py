@@ -40,8 +40,12 @@ def fetch_feed(source, seen_articles):
 
     new_articles = set()
 
-    if feed.bozo:
-        print("Warning: There may be an issue reading this feed.")
+if feed.bozo:
+    print("Warning: There may be an issue reading this feed.")
+    print(f"Technical detail: {feed.bozo_exception}")
+
+    print(f"Feed entries retrieved: {len(feed.entries)}")
+    print(f"HTTP status: {feed.get('status', 'Unavailable')}")
 
     for entry in feed.entries[:5]:
         title = entry.get("title", "Untitled")
