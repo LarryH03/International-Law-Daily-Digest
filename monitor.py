@@ -126,7 +126,7 @@ def create_digest(articles, source_errors):
             category.replace("_", " ").upper()
         )
 
-        body += f\n{'=' * 45}\n{heading}\n{'=' * 45}\n"
+        body += f"\n{'=' * 45}\n{heading}\n{'=' * 45}\n"
 
          for article in category_articles:
             body += (
