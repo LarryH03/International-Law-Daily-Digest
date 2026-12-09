@@ -13,7 +13,7 @@ def send_test_email():
     message = EmailMessage()
     message["Subject"] = "International Law Daily - Email Test"
     message["From"] = email_address
-    message["To"] = email_address
+    message["To"] = "laurencehall09@gmail.com"
 
     message.set_content(
         """
