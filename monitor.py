@@ -54,7 +54,7 @@ def fetch_feed(source, seen_articles):
 
     new_articles = []
 
-    for entry in feed.entries[:5]:
+    for entry in feed.entries:
         title = entry.get("title", "Untitled")
         link = entry.get("link")
         published = entry.get(
