@@ -52,7 +52,7 @@ def fetch_feed(source, seen_articles):
         print("Source unavailable or returned no entries.")
         return [], source["name"]
 
-    new_articles = set[]
+    new_articles = []
 
     for entry in feed.entries[:5]:
         title = entry.get("title", "Untitled")
