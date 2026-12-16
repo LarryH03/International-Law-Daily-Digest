@@ -115,7 +115,7 @@ def create_digest(articles, source_errors):
 
     grouped_articles = {}
 
-    for articles in articles:
+    for article in articles:
         category = article["category"]
 
         if category not in grouped_articles:
