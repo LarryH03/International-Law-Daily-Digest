@@ -117,7 +117,11 @@ def create_digest(articles, source_errors):
 
     for articles in articles:
         category = article["category"]
-        grouped_articles.setdefault(category, []).append(article)
+
+        if category not in grouped_articles:
+            grouped_articles[category] = []
+
+        grouped_articles[category].append(article)
 
     for category, category_articles in grouped_articles.items():
 
@@ -128,16 +132,17 @@ def create_digest(articles, source_errors):
 
         body += f"\n{'=' * 45}\n{heading}\n{'=' * 45}\n"
 
-    for article in category_articles:
-        body += (
-            f"\n{article['title']}\n"
-            f"Source: {article['source']}\n"
-            f"Published: {article['published']}\n"
-            f"Read more: {article['link']}\n"
+        for article in category_articles:
+            body += (
+                f"\n{article['title']}\n"
+                f"Source: {article['source']}\n"
+                f"Published: {article['published']}\n"
+                f"Read more: {article['link']}\n"
             )
 
     if source_errors:
         body += "\n\nSOURCE WARNINGS\n"
+
         for source in source_errors:
             body += f"- Could not retrieve entries from {source}.\n"
 
@@ -146,7 +151,6 @@ def create_digest(articles, source_errors):
     message.set_content(body)
 
     return message
-
 
 def send_digest(message):
     """Send the digest through Gmail."""
