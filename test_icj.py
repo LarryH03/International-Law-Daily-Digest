@@ -15,9 +15,11 @@ soup = BeautifulSoup(response.text, "html.parser")
 
 print("PAGE TITLE:", soup.title.get_text(strip=True))
 
-print("\nENGLISH PRESS RELEASES:\n")
+print("\nLATEST ENGLISH PRESS RELEASES:\n")
+for href in list(seen)[:10]:
+    print(href)
 
-seen = set()
+seen = set[]
 
 for link in soup.find_all("a", href=True):
 
@@ -29,7 +31,7 @@ for link in soup.find_all("a", href=True):
         and href.endswith("-en.pdf")
         and href not in seen
     ):
-        seen.add(href)
+        seen.append(href)
         print(title)
         print(href)
         print("-" * 50)
