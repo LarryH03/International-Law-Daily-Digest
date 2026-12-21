@@ -1,20 +1,25 @@
 
 import requests
+from bs4 import BeautifulSoup
 
-url = "https://www.icj-cij.org/sites/default/files/case-related/178/178-20261119-pre-01-00-en.pdf"
+url = "https://www.icj-cij.org/press-releases"
 
 response = requests.get(
     url,
-    headers={
-        "User-Agent": "Mozilla/5.0",
-        "Accept": "application/pdf,*/*"
-    },
+    headers={"User-Agent": "InternationalLawDaily/1.0"},
     timeout=20
 )
 
-print("Status:", response.status_code)
-print("Final URL:", response.url)
-print("Content type:", response.headers.get("Content-Type"))
-print("Content length:", len(response.content))
-print("First 100 bytes:")
-print(response.content[:100])
+soup = BeautifulSoup(response.text, "html.parser")
+
+for link in soup.find_all("a", href=True):
+
+    if "178-20261119-pre-01-00-en.pdf" in link["href"]:
+
+        print("LINK TEXT:")
+        print(link.get_text(" ", strip=True))
+
+        print("\nPARENT HTML:")
+        print(link.parent.parent.prettify()[:5000])
+
+        break
