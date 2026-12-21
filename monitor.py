@@ -3,10 +3,13 @@ import json
 import os
 import smtplib
 import feedparser
+import requests
 
 from pathlib import Path
 from datetime import datetime, timezone
 from email.message import EmailMessage
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
 
 # Locate our configuration file
 CONFIG_FILE = Path(__file__).parent / "sources.json"
@@ -170,6 +173,61 @@ def send_digest(message):
     print(f"Digest successfully sent to {recipient}")
 
 
+def fetch_icj_releases():
+    """Retrieve English-language ICJ press releases."""
+
+    base_url = "https://www.icj-cij.org"
+    archive_url = base_url + "/press-releases"
+
+    response = requests.get(
+        archive_url,
+        headers={"User-Agent": "InternationalLawDaily/1.0"},
+        timeout=20
+    )
+
+    response.raise_for_status()
+
+    soup = BeautifulSoup(response.text, "html.parser")
+
+    articles = []
+
+    for entry in soup.find_all("div", class_="views-row"):
+
+        number_link = entry.find(
+            "a",
+            string=lambda text: text and text.startswith("Press release No.")
+        )
+
+        if not number_link:
+            continue
+
+        pdf_link = entry.find(
+            "a",
+            href=lambda href: href and href.endswith("-en.pdf")
+        )
+
+        date_element = entry.find("time")
+
+        title_element = entry.find(
+            class_="views-field-field-document-long-title"
+        )
+
+        if not pdf_link or not date_element or not title_element:
+            continue
+
+        article = {
+            "title": title_element.get_text(" ", strip=True),
+            "link": urljoin(base_url, pdf_link["href"]),
+            "published": date_element.get("datetime", "Date unavailable"),
+            "source": "International Court of Justice",
+            "category": "public_international_law"
+        }
+
+        articles.append(article)
+
+    return articles
+
+
 def main():
 
     sources = load_sources()
@@ -179,6 +237,7 @@ def main():
     source_errors = []
     collected_links = set()
 
+    # Process the existing RSS sources.
     for source in sources:
 
         articles, error = fetch_feed(source, seen_articles)
@@ -190,6 +249,49 @@ def main():
             if article["link"] not in collected_links:
                 new_articles.append(article)
                 collected_links.add(article["link"])
+
+    # Process the International Court of Justice.
+    print("\nChecking: International Court of Justice")
+
+    try:
+        icj_articles = fetch_icj_releases()
+
+        print(f"ICJ entries retrieved: {len(icj_articles)}")
+
+        # Check whether the initial ICJ baseline has been established.
+        icj_baseline_marker = "ICJ_BASELINE_INITIALISED"
+
+        if icj_baseline_marker not in seen_articles:
+
+            print("Establishing initial ICJ tracking baseline.")
+
+            for article in icj_articles:
+                collected_links.add(article["link"])
+
+            collected_links.add(icj_baseline_marker)
+
+            print(
+                f"Recorded {len(icj_articles)} existing ICJ releases "
+                "as already seen."
+            )
+
+        else:
+
+            for article in icj_articles:
+
+                link = article["link"]
+
+                if (
+                    link not in seen_articles
+                    and link not in collected_links
+                ):
+                    new_articles.append(article)
+                    collected_links.add(link)
+                    print(f"[NEW ICJ] {article['title']}")
+
+    except Exception as error:
+        print(f"ICJ source error: {error}")
+        source_errors.append("International Court of Justice")
 
     print(f"\nTotal new articles: {len(new_articles)}")
 
@@ -203,6 +305,11 @@ def main():
     save_seen_articles(seen_articles)
 
     print(f"Total articles tracked: {len(seen_articles)}")
+
+
+if __name__ == "__main__":
+    main()
+
 
 
 if __name__ == "__main__":
