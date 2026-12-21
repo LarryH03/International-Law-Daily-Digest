@@ -16,10 +16,16 @@ for link in soup.find_all("a", href=True):
 
     if "178-20261119-pre-01-00-en.pdf" in link["href"]:
 
-        print("LINK TEXT:")
-        print(link.get_text(" ", strip=True))
+        print("FULL ENTRY HTML:\n")
 
-        print("\nPARENT HTML:")
-        print(link.parent.parent.prettify()[:5000])
+        entry = link.find_parent(
+            class_="views-row"
+        )
+
+        if entry:
+            print(entry.prettify()[:10000])
+        else:
+            print("No views-row found.")
+            print(link.parent.parent.parent.prettify()[:10000])
 
         break
