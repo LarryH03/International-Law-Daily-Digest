@@ -1,6 +1,7 @@
 
 import requests
 from bs4 import BeautifulSoup
+from urllib.parse import urljoin
 
 url = "https://www.icj-cij.org/press-releases"
 
@@ -13,23 +14,42 @@ response = requests.get(
 soup = BeautifulSoup(response.text, "html.parser")
 
 print("PAGE TITLE:", soup.title.get_text(strip=True))
-print("\nPOTENTIAL PRESS RELEASE LINKS:\n")
 
-count = 0
+print("\nENGLISH PRESS RELEASES:\n")
+
+seen = set()
 
 for link in soup.find_all("a", href=True):
 
     title = link.get_text(" ", strip=True)
-    href = link["href"]
+    href = urljoin(url, link["href"])
 
-    if "/press-releases/" in href and title:
+    if (
+        title.startswith("Press release No.")
+        and href.endswith("-en.pdf")
+        and href not in seen
+    ):
+        seen.add(href)
         print(title)
-        print("https://www.icj-cij.org" + href)
+        print(href)
         print("-" * 50)
 
-        count += 1
+print("\nTOTAL DISTINCT ENGLISH RELEASES:", len(seen))
 
-    if count >= 15:
-        break
+print("\nCHECKING FOR PRESS RELEASE 2026/30:")
 
-print(f"\nTotal links displayed: {count}")
+page_text = soup.get_text(" ", strip=True)
+
+if "2026/30" in page_text:
+    print("2026/30 appears somewhere in the page.")
+else:
+    print("2026/30 does not appear in the page.")
+
+print("\nPAGINATION LINKS:\n")
+
+for link in soup.find_all("a", href=True):
+    href = link["href"]
+    title = link.get_text(" ", strip=True)
+
+    if "page=" in href or "pager" in str(link.get("class", [])):
+        print(title, urljoin(url, href))
