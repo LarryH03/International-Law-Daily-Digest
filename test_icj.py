@@ -19,7 +19,7 @@ print("\nLATEST ENGLISH PRESS RELEASES:\n")
 for href in list(seen)[:10]:
     print(href)
 
-seen = set[]
+seen = []
 
 for link in soup.find_all("a", href=True):
 
