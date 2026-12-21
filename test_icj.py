@@ -2,23 +2,17 @@
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+import re
+import io
+from pypdf import PdfReader
 
 url = "https://www.icj-cij.org/press-releases"
 
-response = requests.get(
-    url,
-    headers={"User-Agent": "InternationalLawDaily/1.0"},
-    timeout=20
-)
-
+response = requests.get(url, timeout=20)
 soup = BeautifulSoup(response.text, "html.parser")
 
-print("PAGE TITLE:", soup.title.get_text(strip=True))
+releases = []
 
-# Create an empty list to store press release URLs.
-seen = []
-
-# Find English-language press releases.
 for link in soup.find_all("a", href=True):
 
     title = link.get_text(" ", strip=True)
@@ -27,22 +21,22 @@ for link in soup.find_all("a", href=True):
     if (
         title.startswith("Press release No.")
         and href.endswith("-en.pdf")
-        and href not in seen
+        and href not in releases
     ):
-        seen.append(href)
+        releases.append(href)
 
-# Display only the first ten releases.
-print("\nLATEST ENGLISH PRESS RELEASES:\n")
+print("LATEST ICJ PRESS RELEASES\n")
 
-for href in seen[:10]:
-    print(href)
+for href in releases[:3]:
 
-print("\nTOTAL DISTINCT ENGLISH RELEASES:", len(seen))
+    print("PDF:", href)
 
-# Check for the latest known release.
-page_text = soup.get_text(" ", strip=True)
+    pdf_response = requests.get(href, timeout=20)
+    reader = PdfReader(io.BytesIO(pdf_response.content))
 
-if "2026/30" in page_text:
-    print("\n2026/30 appears somewhere in the page.")
-else:
-    print("\n2026/30 does not appear in the page.")
+    text = reader.pages[0].extract_text()
+
+    print("EXTRACTED TEXT:")
+    print(text[:1000])
+    print("=" * 60)
+
